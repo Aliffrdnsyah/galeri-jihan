@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jihan Collage (Full Text & Photo Background)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            
+            /* --- BACKGROUND FOTO DENGAN EFEK GELAP TRANSPARAN --- */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            /* ---------------------------------------------------- */
+            
+            overflow: hidden;
+            font-family: 'Fredoka One', cursive;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        /* Container Latar Belakang */
+        #bg-decorations {
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Style untuk Partikel Emoji */
+        .deco {
+            position: absolute;
+            font-size: 2.2rem;
+            opacity: 0.8;
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        /* Style untuk Teks Jihan yang Tersebar di Background */
+        .bg-text {
+            position: absolute;
+            color: #ffe6f2;
+            font-size: 3rem;
+            opacity: 0.25; 
+            text-transform: lowercase;
+            text-shadow:
+                0 0 5px #ff66b2,
+                0 0 10px #ff66b2,
+                0 0 20px #ff007f;
+            animation: floatText 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+            50% { transform: scale(1.1) rotate(5deg); opacity: 0.6; }
+        }
+
+        @keyframes floatText {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            100% { transform: translateY(-15px) rotate(3deg) scale(1.05); }
+        }
+
+        /* Teks Neon Utama (Kiri Atas) */
+        .neon-title {
+            position: absolute;
+            top: 5%;
+            left: 5%;
+            z-index: 999;
+            display: flex;
+            gap: 15px;
+            pointer-events: none;
+        }
+
+        .neon-title span {
+            color: #ffe6f2;
+            text-transform: lowercase;
+            text-shadow:
+                0 0 10px #ff66b2,
+                0 0 20px #ff66b2,
+                0 0 40px #ff007f,
+                0 0 80px #ff007f;
+            display: inline-block;
+        }
+
+        .neon-title span:nth-child(1) { font-size: 9rem; transform: rotate(-15deg) translateY(20px); }
+        .neon-title span:nth-child(2) { font-size: 6rem; transform: rotate(10deg); }
+        .neon-title span:nth-child(3) { font-size: 6.5rem; transform: rotate(-5deg); }
+        .neon-title span:nth-child(4) { font-size: 6rem; transform: rotate(8deg); }
+        .neon-title span:nth-child(5) { font-size: 6.5rem; transform: rotate(-10deg); }
+
+        /* Container Kolase */
+        .collage-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+        }
+
+        /* Style Polaroid */
+        .polaroid {
+            position: absolute;
+            background: #fcfcfc;
+            padding: 10px 10px 45px 10px;
+            box-shadow: 3px 5px 15px rgba(0,0,0,0.6);
+            cursor: grab;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            border-radius: 2px;
+        }
+
+        .polaroid:active {
+            cursor: grabbing;
+            box-shadow: 5px 10px 25px rgba(0,0,0,0.8);
+        }
+
+        /* Area Foto */
+        .photo {
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 1px;
+            background-size: contain; /* Foto utuh tanpa crop */
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .size-single { width: 160px; height: 200px; }
+        .size-grid { width: 200px; height: 200px; }
+        .size-large { width: 220px; height: 260px; }
+
+        /* Efek Selotip / Lakban */
+        .tape {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            width: 80px;
+            height: 25px;
+            z-index: 2;
+        }
+
+        .tape-masking { background: rgba(220, 220, 210, 0.85); transform: translateX(-50%) rotate(-3deg); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .tape-black { background: rgba(25, 25, 25, 0.95); transform: translateX(-50%) rotate(4deg); }
+        .tape-white { background: rgba(240, 240, 240, 0.9); transform: translateX(-50%) rotate(-2deg); border: 1px solid #ccc; }
+
+        .c1 { background-color: #ffb3d9; } .c2 { background-color: #99c2ff; }
+        .c3 { background-color: #ffcc99; } .c4 { background-color: #d9b3ff; }
+        .c5 { background-color: #b3ffd9; } .c6 { background-color: #ffff99; }
+        .c7 { background-color: #ff9999; } .c8 { background-color: #99ffff; }
+        .c9 { background-color: #e6ccff; } .c10 { background-color: #ffcce6; }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .neon-title span:nth-child(1) { font-size: 5rem; transform: rotate(-15deg) translateY(10px); }
+            .neon-title span:nth-child(2) { font-size: 3.5rem; transform: rotate(10deg); }
+            .neon-title span:nth-child(3) { font-size: 4rem; transform: rotate(-5deg); }
+            .neon-title span:nth-child(4) { font-size: 3.5rem; transform: rotate(8deg); }
+            .neon-title span:nth-child(5) { font-size: 4rem; transform: rotate(-10deg); }
+
+            .size-single { width: 90px; height: 120px; padding: 6px 6px 25px 6px; }
+            .size-grid { width: 110px; height: 110px; padding: 6px 6px 25px 6px; }
+            .size-large { width: 130px; height: 150px; padding: 6px 6px 25px 6px; }
+
+            .tape { width: 45px; height: 15px; top: -8px; }
+            .deco { font-size: 1.6rem; }
+            .bg-text { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-decorations"></div>
+
+    <div class="neon-title">
+        <span>j</span><span>i</span><span>h</span><span>a</span><span>n</span>
+    </div>
+
+    <div class="collage-container">
+        <div class="polaroid size-grid" style="top: 25%; left: 8%; transform: rotate(-5deg);">
+            <div class="tape tape-masking"></div>
+            <div class="photo c1" style="background-image: url('jihan1.jpeg');"></div>
+        </div>
+        <div class="polaroid size-single" style="top: 60%; left: 5%; transform: rotate(8deg);">
+            <div class="tape tape-black"></div>
+            <div class="photo c2" style="background-image: url('jihan2.jpeg');"></div>
+        </div>
+        <div class="polaroid size-large" style="top: 15%; left: 28%; transform: rotate(12deg);">
+            <div class="tape tape-white"></div>
+            <div class="photo c3" style="background-image: url('jihan3.jpeg');"></div>
+        </div>
+        <div class="polaroid size-grid" style="top: 45%; left: 25%; transform: rotate(-2deg);">
+            <div class="tape tape-masking"></div>
+            <div class="photo c4" style="background-image: url('jihan4.jpeg');"></div>
+        </div>
+        <div class="polaroid size-single" style="top: 70%; left: 35%; transform: rotate(-10deg);">
+            <div class="tape tape-white"></div>
+            <div class="photo c5" style="background-image: url('jihan5.jpeg');"></div>
+        </div>
+        <div class="polaroid size-large" style="top: 10%; left: 50%; transform: rotate(-6deg);">
+            <div class="tape tape-black"></div>
+            <div class="photo c6" style="background-image: url('jihan6.jpeg');"></div>
+        </div>
+        <div class="polaroid size-grid" style="top: 40%; left: 52%; transform: rotate(5deg);">
+            <div class="tape tape-masking"></div>
+            <div class="photo c7" style="background-image: url('jihan7.jpeg');"></div>
+        </div>
+        <div class="polaroid size-single" style="top: 65%; left: 62%; transform: rotate(-8deg);">
+            <div class="tape tape-white"></div>
+            <div class="photo c8" style="background-image: url('jihan8.jpeg');"></div>
+        </div>
+        <div class="polaroid size-grid" style="top: 20%; left: 75%; transform: rotate(10deg);">
+            <div class="tape tape-masking"></div>
+            <div class="photo c9" style="background-image: url('jihan9.jpeg');"></div>
+        </div>
+        <div class="polaroid size-large" style="top: 55%; left: 78%; transform: rotate(-4deg);">
+            <div class="tape tape-black"></div>
+            <div class="photo c10" style="background-image: url('jihan10.jpeg');"></div>
+        </div>
+    </div>
+
+    <script>
+        const bgContainer = document.getElementById('bg-decorations');
+        
+        // 1. Generate Emoji Lucu
+        const emojis = ['🎀', '🤍', '💖', '🎀', '🍥', '🍭', '🌸', '💗', '💖', '🍥'];
+        const totalEmojis = 45; 
+
+        for (let i = 0; i < totalEmojis; i++) {
+            const deco = document.createElement('div');
+            deco.className = 'deco';
+            deco.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            deco.style.left = Math.random() * 95 + 'vw';
+            deco.style.top = Math.random() * 95 + 'vh';
+            
+            deco.style.transform = `scale(${Math.random() * 0.5 + 0.7})`;
+            deco.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            deco.style.animationDelay = (Math.random() * 2) + 's';
+            
+            bgContainer.appendChild(deco);
+        }
+
+        // 2. Generate Teks "Jihan" Tersebar di Latar Belakang
+        const totalTexts = 18; 
+
+        for (let i = 0; i < totalTexts; i++) {
+            const textEl = document.createElement('div');
+            textEl.className = 'bg-text';
+            textEl.innerText = 'jihan';
+            
+            textEl.style.left = Math.random() * 90 + 'vw';
+            textEl.style.top = Math.random() * 90 + 'vh';
+            
+            const rotation = (Math.random() * 60) - 30; 
+            const scale = Math.random() * 0.8 + 0.5; 
+            
+            textEl.style.animationName = 'floatText';
+            textEl.style.animationDuration = (Math.random() * 3 + 4) + 's'; 
+            textEl.style.animationDelay = (Math.random() * 5) + 's';
+            
+            bgContainer.appendChild(textEl);
+        }
+
+        // 3. Fungsi Drag and Drop Polaroid
+        const polaroids = document.querySelectorAll('.polaroid');
+        let zIndexCounter = 30;
+
+        polaroids.forEach(polaroid => {
+            let isDragging = false;
+            let startX, startY, initialX, initialY;
+
+            const initialTransform = polaroid.style.transform;
+            const rotMatch = initialTransform.match(/rotate\((.*?)\)/);
+            const baseRotation = rotMatch ? rotMatch[0] : 'rotate(0deg)';
+
+            const getClientX = (e) => e.touches ? e.touches[0].clientX : e.clientX;
+            const getClientY = (e) => e.touches ? e.touches[0].clientY : e.clientY;
+
+            const dragStart = (e) => {
+                isDragging = true;
+                zIndexCounter++;
+                polaroid.style.zIndex = zIndexCounter;
+
+                startX = getClientX(e);
+                startY = getClientY(e);
+
+                const rect = polaroid.getBoundingClientRect();
+                initialX = rect.left;
+                initialY = rect.top;
+
+                polaroid.style.transition = 'none';
+                polaroid.style.transform = `${baseRotation} scale(1.05)`;
+            };
+
+            const dragging = (e) => {
+                if (!isDragging) return;
+
+                const dx = getClientX(e) - startX;
+                const dy = getClientY(e) - startY;
+
+                polaroid.style.left = `${initialX + dx}px`;
+                polaroid.style.top = `${initialY + dy}px`;
+            };
+
+            const dragEnd = () => {
+                if (isDragging) {
+                    isDragging = false;
+                    polaroid.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
+                    polaroid.style.transform = baseRotation;
+                }
+            };
+
+            polaroid.addEventListener('mousedown', dragStart);
+            document.addEventListener('mousemove', dragging);
+            document.addEventListener('mouseup', dragEnd);
+
+            polaroid.addEventListener('touchstart', dragStart, {passive: false});
+            document.addEventListener('touchmove', dragging, {passive: false});
+            document.addEventListener('touchend', dragEnd);
+        });
+    </script>
+</body>
+</html>
